@@ -169,6 +169,12 @@ func _delete_directory_recursively(dir_path):
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	dir.remove(dir_path)
+	
+func is_extracted_folder(file_name):
+	if is_windows_os:
+		return file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build")
+	else:
+		return file_name.begins_with("ffmpeg-git") and file_name.ends_with("-amd64-static")
 
 func _cleanup_download():
 	var file = File.new()
@@ -179,7 +185,7 @@ func _cleanup_download():
 	var files = list_files_in_directory("user://yomirecord")
 	print(files)
 	for file_name in files:
-		if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
+		if is_extracted_folder(file_name):
 			_delete_directory_recursively("user://yomirecord/" + file_name)
 			break
 
@@ -212,14 +218,9 @@ func extract_download():
 	var file_name = dir.get_next()
 	var ffmpeg_folder = ""
 	while file_name != "":
-		if is_windows_os:
-			if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
-				ffmpeg_folder = file_name
-				break
-		else:
-			if file_name.begins_with("ffmpeg-git") and file_name.ends_with("-amd64-static"):
-				ffmpeg_folder = file_name
-				break
+		if is_extracted_folder(file_name):
+			ffmpeg_folder = file_name
+			break
 		file_name = dir.get_next()
 	if ffmpeg_folder != "":
 		var err = null
