@@ -254,8 +254,8 @@ func verify_sha256(download_sha256):
 	
 func verify_md5(download_md5):
 	var file = File.new()
-	var our_md5= file.get_md5(binary_output_path)
-	var matches = our_md5 == download_md5
+	var our_md5 = file.get_md5(binary_output_path)
+	var matches = our_md5 == download_md5.substr(0, 32) # cut out extra metadata that hash ships with
 
 	if matches:
 		download_status = 3
