@@ -163,7 +163,7 @@ func _delete_directory_recursively(dir_path):
 	dir.list_dir_end()
 	dir.remove(dir_path)
 	
-func is_extracted_folder(file_name):
+func is_extracted_download(file_name):
 	if is_windows_os:
 		return file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build")
 	else:
@@ -178,7 +178,7 @@ func _cleanup_download():
 	var files = list_files_in_directory("user://yomirecord")
 	print(files)
 	for file_name in files:
-		if is_extracted_folder(file_name):
+		if is_extracted_download(file_name):
 			_delete_directory_recursively("user://yomirecord/" + file_name)
 			break
 
@@ -211,7 +211,7 @@ func extract_download():
 	var file_name = dir.get_next()
 	var ffmpeg_folder = ""
 	while file_name != "":
-		if is_extracted_folder(file_name):
+		if is_extracted_download(file_name):
 			ffmpeg_folder = file_name
 			break
 		file_name = dir.get_next()
