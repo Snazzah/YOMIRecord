@@ -120,7 +120,7 @@ func refresh_values():
 	in_replay = is_instance_valid(Global.current_game) and ReplayManager.frames[1].size() != 0 and ReplayManager.frames[2].size() != 0
 
 func refresh_ffmpeg_ui():
-	$"%DownloadButton".disabled = ffmpeg.download_status != 0 or ffmpeg.ffmpeg_path != null and not ffmpeg.using_downloaded_binary() or OS.get_name() != "Windows"
+	$"%DownloadButton".disabled = ffmpeg.download_status != 0 or ffmpeg.ffmpeg_path != null and not ffmpeg.using_downloaded_binary() # or OS.get_name() != "Windows"
 	$"%FFmpegWarnLabel".visible = ffmpeg.download_status == 0 and ffmpeg.ffmpeg_path == null
 	
 	$"%DLMoreButton".disabled = ffmpeg.download_status != 0 or OS.get_name() != "Windows"
