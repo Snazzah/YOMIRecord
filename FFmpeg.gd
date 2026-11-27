@@ -251,6 +251,22 @@ func verify_sha256(download_sha256):
 
 	_on_download_fail()
 	push_error("YOMIRecord: SHA verification failed")
+	
+func verify_md5(download_md5):
+	var file = File.new()
+	var our_md5= file.get_md5(binary_output_path)
+	var matches = our_md5 == download_md5
+
+	if matches:
+		download_status = 3
+		emit_signal("download_status_changed")
+		yield (get_tree(), "idle_frame")
+		yield (get_tree(), "idle_frame")
+		extract_download()
+		return
+
+	_on_download_fail()
+	push_error("YOMIRecord: MD5 verification failed")
 
 func _http_request_completed(result, response_code: int, headers: PoolStringArray, _body: PoolByteArray):
 	print("YOMIRecord: Request finished with %d (%d) " % [response_code, result])
@@ -320,4 +336,7 @@ func _http_verifier_request_completed(result, response_code: int, headers: PoolS
 			push_error("YOMIRecord: Redirect failed")
 		return
 
-	verify_sha256(body.get_string_from_ascii())
+	if (is_windows_os):
+		verify_sha256(body.get_string_from_ascii())
+	else:
+		verify_md5(body.get_string_from_ascii())
