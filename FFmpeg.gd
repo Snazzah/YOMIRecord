@@ -23,13 +23,6 @@ var binary_final_path = "user://yomirecord/ffmpeg.exe" if is_windows_os else "us
 
 var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe") if is_windows_os else ProjectSettings.globalize_path("user://yomirecord/ffmpeg")
 
-# linux paths
-# unfortunately, no checksum was available for linux releases, as most builds are native
-#var binary_release_url_linux = "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz"
-#var binary_sha256_url_linux = "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
-#var binary_output_path_linux = "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
-#var binary_final_path_linux = "user://yomirecord/ffmpeg"
-
 func _ready():
 	http.use_threads = true
 	http.connect("request_completed", self, "_http_request_completed")
