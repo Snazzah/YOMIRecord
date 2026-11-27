@@ -21,7 +21,7 @@ var binary_sha256_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essen
 var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip" if is_windows_os else "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
 var binary_final_path = "user://yomirecord/ffmpeg.exe" if is_windows_os else "user://yomirecord/ffmpeg"
 
-var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe")
+var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe") if is_windows_os else ProjectSettings.globalize_path("user://yomirecord/ffmpeg")
 
 # linux paths
 # unfortunately, no checksum was available for linux releases, as most builds are native
@@ -29,8 +29,6 @@ var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.
 #var binary_sha256_url_linux = "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
 #var binary_output_path_linux = "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
 #var binary_final_path_linux = "user://yomirecord/ffmpeg"
-
-var BINARY_USER_PATH_LINUX = ProjectSettings.globalize_path("user://yomirecord/ffmpeg")
 
 func _ready():
 	http.use_threads = true
