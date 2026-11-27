@@ -82,7 +82,7 @@ func list_files_in_directory(path):
 func check_for_binaries():
 	var available_paths = PoolStringArray([
 		BINARY_USER_PATH,
-		# TODO: uncomment -> "ffmpeg",
+		"ffmpeg",
 		"ffmpeg.exe"
 	])
 	var file = File.new()
