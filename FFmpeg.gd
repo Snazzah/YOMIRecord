@@ -11,12 +11,26 @@ var download_progress = 0
 onready var http = HTTPRequest.new()
 onready var http_verifier = HTTPRequest.new()
 
-var binary_release_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
-var binary_sha256_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256"
-var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip"
-var binary_final_path = "user://yomirecord/ffmpeg.exe"
+var is_windows_os = OS.get_name() == "Windows";
+
+# vary ffmpeg download based on os
+# this is fragile, but should do
+# the johnvansickle releases are not the latest, but they are the only ones that come with a cheksum
+var binary_release_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz"
+var binary_sha256_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
+var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip" if is_windows_os else "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
+var binary_final_path = "user://yomirecord/ffmpeg.exe" if is_windows_os else "user://yomirecord/ffmpeg"
 
 var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe")
+
+# linux paths
+# unfortunately, no checksum was available for linux releases, as most builds are native
+#var binary_release_url_linux = "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz"
+#var binary_sha256_url_linux = "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
+#var binary_output_path_linux = "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
+#var binary_final_path_linux = "user://yomirecord/ffmpeg"
+
+var BINARY_USER_PATH_LINUX = ProjectSettings.globalize_path("user://yomirecord/ffmpeg")
 
 func _ready():
 	http.use_threads = true
@@ -70,7 +84,7 @@ func list_files_in_directory(path):
 func check_for_binaries():
 	var available_paths = PoolStringArray([
 		BINARY_USER_PATH,
-		"ffmpeg",
+		# TODO: uncomment -> "ffmpeg",
 		"ffmpeg.exe"
 	])
 	var file = File.new()
