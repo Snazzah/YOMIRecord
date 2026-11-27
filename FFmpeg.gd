@@ -214,12 +214,21 @@ func extract_download():
 	var file_name = dir.get_next()
 	var ffmpeg_folder = ""
 	while file_name != "":
-		if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
-			ffmpeg_folder = file_name
-			break
+		if is_windows_os:
+			if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
+				ffmpeg_folder = file_name
+				break
+		else:
+			if file_name.begins_with("ffmpeg-git") and file_name.ends_with("-amd64-static"):
+				ffmpeg_folder = file_name
+				break
 		file_name = dir.get_next()
 	if ffmpeg_folder != "":
-		var err = dir.rename("user://yomirecord/%s/bin/ffmpeg.exe" % ffmpeg_folder, "user://yomirecord/ffmpeg.exe")
+		var err = null
+		if is_windows_os:
+			err = dir.rename("user://yomirecord/%s/bin/ffmpeg.exe" % ffmpeg_folder, "user://yomirecord/ffmpeg.exe")
+		else:
+			err = dir.rename("user://yomirecord/%s/ffmpeg" % ffmpeg_folder, "user://yomirecord/ffmpeg")
 		if err == OK:
 			download_status = 0
 			_cleanup_download()
