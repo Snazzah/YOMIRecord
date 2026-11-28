@@ -137,6 +137,7 @@ func download_binary():
 	download_progress = 0
 	emit_signal("download_status_changed")
 
+	print("YOMIRecord: Downloading binary from %s" % binary_release_url)
 	var request = http.request(binary_release_url)
 	if request != OK:
 		download_failed = true
@@ -231,6 +232,7 @@ func extract_download():
 	push_error("YOMIRecord: Failed to find binary in archive")
 
 func request_hash_verification():
+	print("YOMIRecord: Verifying binary from %s" % binary_sha256_url)
 	var verifier_request = http_verifier.request(binary_sha256_url)
 	if verifier_request != OK:
 		_on_download_fail()
