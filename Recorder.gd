@@ -21,6 +21,7 @@ var recording_show_playback_controls = false
 var stable_recording = false
 var writer_finished = false
 var stable_recording_state
+var mix_target_overrides = {}
 
 var thread_counter_current:int = 0
 var thread_counter_final:int = 0
@@ -296,9 +297,37 @@ func _add_record_effect():
 	record_effect_bus_index = AudioServer.get_bus_index(bus_name)
 	record_effect = AudioEffectRecord.new()
 	AudioServer.add_bus_effect(record_effect_bus_index, record_effect)
+	_override_mix_targets()
 	print("YOMIRecord: Recording audio from the %s bus" % bus_name)
 
+# AudioEffectRecord only records the last speaker pair on surround devices,
+# and non-positional players (music) only mix to the front pair by default.
+func _override_mix_targets():
+	if AudioServer.get_speaker_mode() == AudioServer.SPEAKER_MODE_STEREO: return
+	print("YOMIRecord: Surround output detected, forcing stream players to mix to all channels")
+	_override_mix_target_recursive(get_tree().get_root())
+	get_tree().connect("node_added", self, "_override_mix_target")
+
+func _override_mix_target_recursive(node: Node):
+	_override_mix_target(node)
+	for child in node.get_children():
+		_override_mix_target_recursive(child)
+
+func _override_mix_target(node: Node):
+	if node is AudioStreamPlayer and not mix_target_overrides.has(node):
+		mix_target_overrides[node] = node.mix_target
+		node.mix_target = AudioStreamPlayer.MIX_TARGET_SURROUND
+
+func _restore_mix_targets():
+	if get_tree().is_connected("node_added", self, "_override_mix_target"):
+		get_tree().disconnect("node_added", self, "_override_mix_target")
+	for node in mix_target_overrides:
+		if is_instance_valid(node):
+			node.mix_target = mix_target_overrides[node]
+	mix_target_overrides.clear()
+
 func _remove_record_effect():
+	_restore_mix_targets()
 	if record_effect == null or record_effect_bus_index < 0: return
 	for effect_index in range(AudioServer.get_bus_effect_count(record_effect_bus_index)):
 		if AudioServer.get_bus_effect(record_effect_bus_index, effect_index) == record_effect:
