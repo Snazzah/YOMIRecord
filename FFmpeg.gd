@@ -11,12 +11,14 @@ var download_progress = 0
 onready var http = HTTPRequest.new()
 onready var http_verifier = HTTPRequest.new()
 
-var binary_release_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
-var binary_sha256_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256"
-var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip"
-var binary_final_path = "user://yomirecord/ffmpeg.exe"
+var is_windows_os = OS.get_name() == "Windows"
 
-var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe")
+var binary_release_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz"
+var binary_hash_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
+var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip" if is_windows_os else "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
+var binary_final_path = "user://yomirecord/ffmpeg.exe" if is_windows_os else "user://yomirecord/ffmpeg"
+
+var BINARY_USER_PATH = ProjectSettings.globalize_path("user://yomirecord/ffmpeg.exe") if is_windows_os else ProjectSettings.globalize_path("user://yomirecord/ffmpeg")
 
 func _ready():
 	http.use_threads = true
@@ -132,6 +134,7 @@ func download_binary():
 	download_progress = 0
 	emit_signal("download_status_changed")
 
+	print("YOMIRecord: Downloading binary from %s" % binary_release_url)
 	var request = http.request(binary_release_url)
 	if request != OK:
 		download_failed = true
@@ -157,6 +160,12 @@ func _delete_directory_recursively(dir_path):
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	dir.remove(dir_path)
+	
+func is_extracted_download(file_name):
+	if is_windows_os:
+		return file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build")
+	else:
+		return file_name.begins_with("ffmpeg-git") and file_name.ends_with("-amd64-static")
 
 func _cleanup_download():
 	var file = File.new()
@@ -167,7 +176,7 @@ func _cleanup_download():
 	var files = list_files_in_directory("user://yomirecord")
 	print(files)
 	for file_name in files:
-		if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
+		if is_extracted_download(file_name):
 			_delete_directory_recursively("user://yomirecord/" + file_name)
 			break
 
@@ -200,12 +209,16 @@ func extract_download():
 	var file_name = dir.get_next()
 	var ffmpeg_folder = ""
 	while file_name != "":
-		if file_name.begins_with("ffmpeg-") and file_name.ends_with("-essentials_build"):
+		if is_extracted_download(file_name):
 			ffmpeg_folder = file_name
 			break
 		file_name = dir.get_next()
 	if ffmpeg_folder != "":
-		var err = dir.rename("user://yomirecord/%s/bin/ffmpeg.exe" % ffmpeg_folder, "user://yomirecord/ffmpeg.exe")
+		var err = null
+		if is_windows_os:
+			err = dir.rename("user://yomirecord/%s/bin/ffmpeg.exe" % ffmpeg_folder, "user://yomirecord/ffmpeg.exe")
+		else:
+			err = dir.rename("user://yomirecord/%s/ffmpeg" % ffmpeg_folder, "user://yomirecord/ffmpeg")
 		if err == OK:
 			download_status = 0
 			_cleanup_download()
@@ -216,7 +229,8 @@ func extract_download():
 	push_error("YOMIRecord: Failed to find binary in archive")
 
 func request_hash_verification():
-	var verifier_request = http_verifier.request(binary_sha256_url)
+	print("YOMIRecord: Verifying binary from %s" % binary_hash_url)
+	var verifier_request = http_verifier.request(binary_hash_url)
 	if verifier_request != OK:
 		_on_download_fail()
 		push_error("YOMIRecord: Verifier HTTP request failed")
@@ -237,6 +251,22 @@ func verify_sha256(download_sha256):
 
 	_on_download_fail()
 	push_error("YOMIRecord: SHA verification failed")
+	
+func verify_md5(download_md5):
+	var file = File.new()
+	var our_md5 = file.get_md5(binary_output_path)
+	var matches = our_md5 == download_md5.substr(0, 32) # cut out extra metadata that hash ships with
+
+	if matches:
+		download_status = 3
+		emit_signal("download_status_changed")
+		yield (get_tree(), "idle_frame")
+		yield (get_tree(), "idle_frame")
+		extract_download()
+		return
+
+	_on_download_fail()
+	push_error("YOMIRecord: MD5 verification failed")
 
 func _http_request_completed(result, response_code: int, headers: PoolStringArray, _body: PoolByteArray):
 	print("YOMIRecord: Request finished with %d (%d) " % [response_code, result])
@@ -306,4 +336,7 @@ func _http_verifier_request_completed(result, response_code: int, headers: PoolS
 			push_error("YOMIRecord: Redirect failed")
 		return
 
-	verify_sha256(body.get_string_from_ascii())
+	if (is_windows_os):
+		verify_sha256(body.get_string_from_ascii())
+	else:
+		verify_md5(body.get_string_from_ascii())
