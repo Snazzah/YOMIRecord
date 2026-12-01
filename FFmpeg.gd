@@ -11,11 +11,8 @@ var download_progress = 0
 onready var http = HTTPRequest.new()
 onready var http_verifier = HTTPRequest.new()
 
-var is_windows_os = OS.get_name() == "Windows";
+var is_windows_os = OS.get_name() == "Windows"
 
-# vary ffmpeg download based on os
-# this is fragile, but should do
-# the johnvansickle releases are not the latest, but they are the only ones that come with a cheksum
 var binary_release_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz"
 var binary_hash_url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip.sha256" if is_windows_os else "https://johnvansickle.com/ffmpeg/builds/ffmpeg-git-amd64-static.tar.xz.md5"
 var binary_output_path = "user://yomirecord/ffmpeg-release-essentials.zip" if is_windows_os else "user://yomirecord/ffmpeg-git-amd64-static.tar.xz"
@@ -239,7 +236,6 @@ func request_hash_verification():
 		push_error("YOMIRecord: Verifier HTTP request failed")
 		return
 
-# might want to squash these verification functions two into one function, or at least separate out the bottom section
 func verify_sha256(download_sha256):
 	var file = File.new()
 	var our_sha256 = file.get_sha256(binary_output_path)
